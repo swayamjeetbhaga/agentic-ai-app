@@ -40,13 +40,12 @@ def store_text(text: str):
 
 
 def search_text(query: str):
+    embedding = embeddings.embed_query(query)
 
-    vector = embeddings.embed_query(query)
-
-    results = qdrant_client.search(
+    results = qdrant_client.query_points(
         collection_name=COLLECTION_NAME,
-        query_vector=vector,
-        limit=5,
+        query=embedding,
+        limit=5
     )
 
-    return results
+    return [point.payload for point in results.points]

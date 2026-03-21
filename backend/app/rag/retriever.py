@@ -1,15 +1,12 @@
 from app.vectordb.services import search_text
-from app.db.deps import get_db
-from app.db.models import Chat
 
-
-def retrieve_context(query, db):
-
+def retrieve_context(query: str) -> str:
     vector_results = search_text(query)
+    medical_context = "\n\n".join([r.get("text", str(r)) for r in vector_results]) if vector_results else ""
 
-    patient_history = db.query(Chat).all()
+    return f"""
+Reliable medical knowledge from trusted sources:
+{medical_context}
 
-    return {
-        "vector_context": vector_results,
-        "patient_history": patient_history
-    }
+Use this information naturally and warmly in your reply. Do not list it or sound like a textbook.
+"""

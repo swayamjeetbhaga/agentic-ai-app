@@ -1,28 +1,29 @@
 import os
 from dotenv import load_dotenv
-from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_ollama import ChatOllama
 
-# Load env variables
 load_dotenv()
 
-# Initialize LLM with API key
-llm = ChatGoogleGenerativeAI(
-    model="gemini-1.5-flash",
-    google_api_key=os.getenv("GOOGLE_API_KEY")
+llm = ChatOllama(
+    model="gemma3:4b",
+    base_url="http://host.docker.internal:11434",
+    temperature=0.0
 )
 
-def classify_query(query):
-
+def classify_query(query: str) -> int:
     prompt = f"""
-    Classify the query:
+Classify the query into EXACTLY one category. Reply with only the number.
 
-    1 Personal patient data
-    2 Disease explanation
-    3 Complex medical reasoning
+1 = Personal symptoms or patient-specific issue (fatigue, brain fog, "I feel sleepy while studying")
+2 = General disease explanation or information request
+3 = Complex medical reasoning or comparison
 
-    Query: {query}
-    """
+Query: {query}
 
+Answer (only the number):
+"""
     result = llm.invoke(prompt)
-
-    return result.content
+    try:
+        return int(result.content.strip())
+    except:
+        return 2  # safe default

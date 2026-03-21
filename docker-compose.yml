@@ -1,14 +1,16 @@
 services:
-
   backend:
-    build: ./backend
+    build:
+      context: ./backend                     # ← now project root
+      dockerfile: Dockerfile         # ← the one we just moved/created
     ports:
       - "8000:8000"
     depends_on:
       - postgres
       - qdrant
     env_file:
-      - ./backend/.env
+      - ./backend/.env               # still fine
+
 
   frontend:
     build: ./frontend
@@ -16,6 +18,7 @@ services:
       - "5173:5173"
     depends_on:
       - backend
+    command: npm run dev -- --host
 
   postgres:
     image: postgres:15

@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 # DB
 from app.db.session import engine, Base
@@ -8,17 +9,13 @@ import app.db.models  # IMPORTANT: load models
 from app.vectordb.services import create_collection
 
 # Routers
-from app.api import chat  # make sure this exists
-# from app.api import vector (optional if you created it)
-
+from app.api import chat 
 from app.api import ingest
-
 from app.api import routes as auth_routes
 
 
 
 app = FastAPI(title="Agentic AI Health Assistant")
-
 
 # -------------------------
 # Startup Events
@@ -34,6 +31,20 @@ def startup_event():
 
     print("✅ Database and Vector DB initialized")
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",     # Vite dev server
+        "http://127.0.0.1:5173",
+        "http://localhost:3000",     # if you ever test on another port
+        # "https://your-frontend-domain.com",  ← add later for production
+        "*"                          # ← temporary
+    ],
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "OPTIONS", "PUT", "DELETE"],  
+    allow_headers=["Content-Type", "Authorization", "Accept"],  
+)
+
 
 # -------------------------
 # Routes
@@ -45,8 +56,5 @@ def root():
 
 # Include routers
 app.include_router(chat.router, prefix="/api", tags=["chat"])
-# app.include_router(vector.router, prefix="/api", tags=["vector"])
-
 app.include_router(ingest.router, prefix="/api", tags=["ingest"])
-
-app.include_router(auth_routes.router, prefix="/auth", tags=["auth"])
+app.include_router(auth_routes.router, tags=["auth"])

@@ -1,33 +1,28 @@
 import os
 from dotenv import load_dotenv
-from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_ollama import ChatOllama
 
-# Load env variables
 load_dotenv()
 
-# Initialize LLM with API key
-llm = ChatGoogleGenerativeAI(
-    model="gemini-1.5-flash",
-    google_api_key=os.getenv("GOOGLE_API_KEY")
+llm = ChatOllama(
+    model="gemma3:4b",
+    base_url="http://host.docker.internal:11434",
+    temperature=0.0  # strict yes/no
 )
 
-
-def grade_context(query, context):
-
+def grade_context(query: str, context: str) -> bool:
     prompt = f"""
-    Query: {query}
+You are grading context for a warm, friendly, empathetic medical AI (like a caring nurse chatting with a friend).
 
-    Context: {context}
+Query: {query}
+Context: {context}
 
-    Evaluate:
+Check these 3 things:
+1. Is the context relevant to the query?
+2. Is it medically safe and accurate?
+3. Can I turn this into a natural, warm, conversational reply (no headings, no robotic tone)?
 
-    - relevance
-    - medical accuracy risk
-    - hallucination risk
-
-    Respond YES or NO if usable.
-    """
-
+Answer with ONLY "YES" or "NO".
+"""
     result = llm.invoke(prompt)
-
-    return result.content
+    return result.content.strip().upper() == "YES"
